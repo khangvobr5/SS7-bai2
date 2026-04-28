@@ -1,0 +1,76 @@
+BÀI TẬP: PHÂN TÍCH VÀ SỬA LỖI THIẾT KẾ TRONG SPRING MVC
+
+======================== PHẦN 1 - PHÂN TÍCH LOGIC
+========================
+
+1.  Vấn đề của đoạn code hiện tại:
+
+Trong DishController, đoạn code:
+
+    model.addAttribute("categories", categories);
+
+được lặp lại ở cả 3 API: - /add - /edit - /search
+
+=> Đây là vi phạm nguyên tắc DRY (Don’t Repeat Yourself).
+
+2.  Vì sao đây là vấn đề nghiêm trọng?
+
+-   Lặp code: cùng 1 logic nhưng viết lại nhiều lần
+-   Khó bảo trì: nếu thay đổi danh sách categories → phải sửa nhiều nơi
+-   Dễ lỗi: có thể quên sửa ở 1 API nào đó
+-   Controller bị phình to → sai nguyên tắc Single Responsibility
+
+3.  Nếu mở rộng hệ thống:
+
+Nếu có 20 trang đều cần dropdown categories: → Phải copy đoạn code này
+20 lần
+
+=> Hậu quả: - Code dài, rối - Khó maintain - Tăng bug khi sửa
+
+4.  Nguyên tắc bị vi phạm:
+
+-   DRY (Don’t Repeat Yourself)
+-   Clean Code
+-   Separation of Concerns
+
+======================== PHẦN 2 - GIẢI PHÁP ========================
+
+Sử dụng @ModelAttribute (method-level) của Spring MVC
+
+=> Method này sẽ chạy tự động trước mọi request trong Controller
+
+=> Giúp: - Viết categories 1 lần duy nhất - Tất cả API đều dùng được
+
+======================== CODE SAU KHI SỬA ========================
+
+@Controller @RequestMapping(“/merchant/dish”) public class
+DishController {
+
+    @ModelAttribute("categories")
+    public List<String> getCategories() {
+        return Arrays.asList("Món chính", "Đồ uống", "Tráng miệng", "Topping");
+    }
+
+    @GetMapping("/add")
+    public String showAddForm(Model model) {
+        model.addAttribute("dish", new Dish());
+        return "dish-add";
+    }
+
+    @GetMapping("/edit")
+    public String showEditForm(Model model) {
+        model.addAttribute("dish", new Dish("Trà sữa", "Đồ uống"));
+        return "dish-edit";
+    }
+
+    @GetMapping("/search")
+    public String showSearchPage(Model model) {
+        return "dish-search";
+    }
+
+}
+
+======================== KẾT LUẬN ========================
+
+Sử dụng @ModelAttribute giúp giảm lặp code, dễ bảo trì và tuân thủ chuẩn
+thiết kế Spring MVC.

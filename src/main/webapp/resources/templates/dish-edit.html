@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<h2>Sửa món</h2>
+
+<form>
+    Tên món: <input type="text" th:field="*{name}"><br><br>
+
+    Nhóm món:
+    <select th:field="*{category}">
+        <option th:each="c : ${categories}"
+                th:value="${c}"
+                th:text="${c}">
+        </option>
+    </select>
+
+</form>
+
+</body>
+</html>
